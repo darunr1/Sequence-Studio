@@ -23,13 +23,16 @@ test("seeded user can traverse the complete product workspace", async ({ page },
     "Authenticated journey is covered once; public pages cover mobile rendering.",
   );
   await page.goto("/sign-in");
-  await Promise.all([
-    page.waitForResponse((response) => response.url().includes("/api/auth/callback/dev-login")),
-    page.getByRole("button", { name: /seeded demo user/i }).click(),
-  ]);
-  await page.goto("/app");
-  await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/, { timeout: 15_000 });
+  await page.getByRole("button", { name: /seeded demo user/i }).click();
+  await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  const checklist = page.getByRole("region", { name: "Video checklist" });
+  await expect(checklist.getByRole("listitem")).toHaveCount(5);
+  await expect(checklist.locator('[aria-current="step"] a')).toHaveText("Download");
+  await expect(checklist.getByRole("link", { name: "Download" })).toHaveAttribute(
+    "href",
+    /^\/w\/riverbend-coffee\/studio\?contentId=.+/,
+  );
   for (const [path, heading] of [
     ["brand", "Riverbend Coffee Roasters"],
     ["ideas", "Idea board"],
