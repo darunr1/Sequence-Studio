@@ -16,7 +16,7 @@ export function SiteHeader() {
           <span className="from-primary to-accent text-primary-foreground flex size-8 items-center justify-center rounded-lg bg-gradient-to-br">
             <Sparkles className="size-4" />
           </span>
-          ContentForge
+          Sequence Studio
         </Link>
         <nav className="text-muted-foreground hidden items-center gap-6 text-sm sm:flex">
           {NAV_LINKS.map((link) => (
@@ -30,11 +30,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
             <Link href="/sign-in">Sign in</Link>
           </Button>
           <Button asChild size="sm">
-            <Link href="/sign-up">Start free trial</Link>
+            <Link href="/sign-up">Open Studio</Link>
           </Button>
         </div>
       </div>

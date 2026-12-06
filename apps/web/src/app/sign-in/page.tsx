@@ -1,3 +1,5 @@
+import { OwnerSignIn } from "@/components/auth/owner-sign-in";
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,6 +10,15 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage() {
+  if (process.env.EMAIL_PROVIDER === "disabled")
+    return (
+      <AuthCard
+        title="Private beta"
+        description="Enter your owner access key to open Sequence Studio."
+      >
+        <OwnerSignIn />
+      </AuthCard>
+    );
   return (
     <AuthCard
       title="Welcome back"

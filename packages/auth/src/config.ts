@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@contentforge/database";
 import { createEmailProviderFromEnv, loadEnv } from "@contentforge/shared";
@@ -35,46 +36,77 @@ export function buildAuthConfig(): NextAuthConfig {
       verifyRequest: "/sign-in/check-email",
       error: "/sign-in",
     },
-    providers: [
-      Email({
-        from: env.EMAIL_FROM,
-        // Auth.js' Email provider validates this shape even when delivery is
-        // fully overridden below. It is never contacted.
-        server: { host: "localhost", port: 25 },
-        sendVerificationRequest: async ({ identifier, url }) => {
-          await emailProvider.send({
-            to: identifier,
-            subject: "Sign in to ContentForge",
-            text: `Sign in to ContentForge by opening this link:\n\n${url}\n\nThis link expires in 24 hours. If you didn't request this, you can ignore this email.`,
-            html: `<p>Sign in to ContentForge by clicking the link below.</p><p><a href="${url}">Sign in to ContentForge</a></p><p>This link expires in 24 hours. If you didn't request this, you can ignore this email.</p>`,
-            tag: "auth-magic-link",
-          });
-        },
-      }),
-      ...(isProduction
-        ? []
-        : [
+    providers:
+      env.EMAIL_PROVIDER === "disabled"
+        ? [
             Credentials({
-              id: "dev-login",
-              name: "Development sign-in (no password)",
-              credentials: { email: { label: "Email", type: "email" } },
+              id: "owner",
+              name: "Sequence Studio owner",
+              credentials: { accessKey: { type: "password", label: "Owner access key" } },
               async authorize(credentials) {
-                if (process.env.NODE_ENV === "production") return null;
-                const email =
-                  typeof credentials?.email === "string" ? credentials.email : undefined;
-                if (!email) return null;
-                const user = await prisma.user.findUnique({ where: { email } });
-                if (!user) return null;
-                return {
-                  id: user.id,
-                  email: user.email,
-                  name: user.name,
-                  image: user.image,
-                };
+                const key = credentials?.accessKey;
+                if (
+                  !isProduction ||
+                  !env.BETA_OWNER_EMAIL ||
+                  !env.BETA_OWNER_KEY ||
+                  typeof key !== "string" ||
+                  key.length > 128
+                )
+                  return null;
+                const hash = (s: string) => createHash("sha256").update(s).digest();
+                if (!timingSafeEqual(hash(key), hash(env.BETA_OWNER_KEY))) return null;
+                const email = env.BETA_OWNER_EMAIL.toLowerCase();
+                const user = await prisma.user.upsert({
+                  where: { email },
+                  update: {},
+                  create: { email, name: "Studio owner" },
+                  select: { id: true, email: true, name: true, deletedAt: true },
+                });
+                if (user.deletedAt) return null;
+                return { id: user.id, email: user.email, name: user.name };
               },
             }),
-          ]),
-    ],
+          ]
+        : [
+            Email({
+              from: env.EMAIL_FROM,
+              // Auth.js' Email provider validates this shape even when delivery is
+              // fully overridden below. It is never contacted.
+              server: { host: "localhost", port: 25 },
+              sendVerificationRequest: async ({ identifier, url }) => {
+                await emailProvider.send({
+                  to: identifier,
+                  subject: "Sign in to ContentForge",
+                  text: `Sign in to ContentForge by opening this link:\n\n${url}\n\nThis link expires in 24 hours. If you didn't request this, you can ignore this email.`,
+                  html: `<p>Sign in to ContentForge by clicking the link below.</p><p><a href="${url}">Sign in to ContentForge</a></p><p>This link expires in 24 hours. If you didn't request this, you can ignore this email.</p>`,
+                  tag: "auth-magic-link",
+                });
+              },
+            }),
+            ...(isProduction
+              ? []
+              : [
+                  Credentials({
+                    id: "dev-login",
+                    name: "Development sign-in (no password)",
+                    credentials: { email: { label: "Email", type: "email" } },
+                    async authorize(credentials) {
+                      if (process.env.NODE_ENV === "production") return null;
+                      const email =
+                        typeof credentials?.email === "string" ? credentials.email : undefined;
+                      if (!email) return null;
+                      const user = await prisma.user.findUnique({ where: { email } });
+                      if (!user) return null;
+                      return {
+                        id: user.id,
+                        email: user.email,
+                        name: user.name,
+                        image: user.image,
+                      };
+                    },
+                  }),
+                ]),
+          ],
     callbacks: {
       async jwt({ token, user }) {
         if (user?.id) {

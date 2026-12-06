@@ -89,7 +89,12 @@ const baseEnvSchema = z.object({
   MAX_GENERATION_JOBS_PER_CONTENT_ITEM: z.coerce.number().int().positive().default(10),
 
   // --- Email ------------------------------------------------------------------
-  EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
+  BETA_OWNER_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9_-]{43,128}$/)
+    .optional(),
+  BETA_OWNER_EMAIL: z.string().email().optional(),
+  EMAIL_PROVIDER: z.enum(["console", "resend", "disabled"]).default("console"),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("ContentForge <notifications@contentforge.local>"),
 
@@ -128,6 +133,26 @@ const envSchema = baseEnvSchema.superRefine((config, ctx) => {
   const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(appUrl.hostname);
   const deployed =
     config.APP_DEPLOYMENT !== "local" || (config.NODE_ENV === "production" && !isLoopback);
+  const privateBeta = config.EMAIL_PROVIDER === "disabled";
+  if (privateBeta || config.BETA_OWNER_KEY || config.BETA_OWNER_EMAIL) {
+    const key = config.BETA_OWNER_KEY;
+    if (
+      !privateBeta ||
+      !config.BETA_OWNER_EMAIL ||
+      !key ||
+      new Set(key).size < 16 ||
+      key === config.AUTH_SECRET ||
+      key === config.ENCRYPTION_KEY ||
+      config.NODE_ENV !== "production"
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["BETA_OWNER_KEY"],
+        message:
+          "Owner access requires production mode, disabled email, an owner email and a unique random key.",
+      });
+    }
+  }
   if (deployed) {
     const reject = (path: string, message: string) =>
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
@@ -141,17 +166,22 @@ const envSchema = baseEnvSchema.superRefine((config, ctx) => {
     if (config.AUTH_URL !== config.APP_URL) {
       reject("AUTH_URL", "Must match APP_URL exactly");
     }
-    if (config.EMAIL_PROVIDER !== "resend") {
-      reject("EMAIL_PROVIDER", "Hosted deployments require Resend magic-link delivery");
-    }
-    if (!config.RESEND_API_KEY?.trim() || /placeholder|replace-with/i.test(config.RESEND_API_KEY)) {
-      reject("RESEND_API_KEY", "A real server-side email API key is required");
-    }
-    if (
-      !config.EMAIL_FROM.includes("@") ||
-      /contentforge\.local|@localhost|@example\.(com|org|net)/i.test(config.EMAIL_FROM)
-    ) {
-      reject("EMAIL_FROM", "Use a sender on a verified email domain");
+    if (!privateBeta) {
+      if (config.EMAIL_PROVIDER !== "resend") {
+        reject("EMAIL_PROVIDER", "Hosted deployments require Resend magic-link delivery");
+      }
+      if (
+        !config.RESEND_API_KEY?.trim() ||
+        /placeholder|replace-with/i.test(config.RESEND_API_KEY)
+      ) {
+        reject("RESEND_API_KEY", "A real server-side email API key is required");
+      }
+      if (
+        !config.EMAIL_FROM.includes("@") ||
+        /contentforge\.local|@localhost|@example\.(com|org|net)/i.test(config.EMAIL_FROM)
+      ) {
+        reject("EMAIL_FROM", "Use a sender on a verified email domain");
+      }
     }
     if (
       /placeholder|replace-with|^ci-only|^build-only/i.test(config.AUTH_SECRET) ||

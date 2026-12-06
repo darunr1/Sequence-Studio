@@ -125,6 +125,17 @@ let cachedProvider: EmailProvider | undefined;
 export function createEmailProviderFromEnv(
   env: Pick<Env, "EMAIL_PROVIDER" | "RESEND_API_KEY" | "EMAIL_FROM">,
 ): EmailProvider {
+  if (env.EMAIL_PROVIDER === "disabled") {
+    return {
+      name: "disabled",
+      async send() {
+        throw new Error("Email is disabled for this private beta");
+      },
+      async healthCheck() {
+        return { healthy: false, message: "Email disabled" };
+      },
+    };
+  }
   if (cachedProvider) return cachedProvider;
   cachedProvider =
     env.EMAIL_PROVIDER === "resend"

@@ -22,7 +22,7 @@ export function AuthCard({
           <span className="from-primary to-accent text-primary-foreground flex size-8 items-center justify-center rounded-lg bg-gradient-to-br">
             <Sparkles className="size-4" />
           </span>
-          ContentForge
+          Sequence Studio
         </Link>
         <div className="space-y-1.5 text-center">
           <h1 className="text-xl font-semibold tracking-tight">{title}</h1>

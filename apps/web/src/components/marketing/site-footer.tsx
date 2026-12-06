@@ -11,7 +11,7 @@ export function SiteFooter() {
   return (
     <footer className="border-border/60 border-t">
       <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm sm:flex-row sm:px-6">
-        <p>&copy; {new Date().getFullYear()} ContentForge. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Sequence Studio. All rights reserved.</p>
         <nav className="flex items-center gap-6">
           {FOOTER_LINKS.map((link) => (
             <Link

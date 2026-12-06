@@ -1,3 +1,5 @@
+import { redirect } from "next/navigation";
+export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -8,6 +10,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 export const metadata: Metadata = { title: "Start your free trial" };
 
 export default function SignUpPage() {
+  if (process.env.EMAIL_PROVIDER === "disabled") redirect("/sign-in");
   return (
     <AuthCard
       title="Start your free trial"

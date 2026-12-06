@@ -18,7 +18,7 @@ export function Sidebar({ workspaceSlug }: { workspaceSlug: string }) {
         <span className="from-primary to-accent text-primary-foreground flex size-7 items-center justify-center rounded-lg bg-gradient-to-br">
           <Sparkles className="size-3.5" />
         </span>
-        ContentForge
+        Sequence Studio
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {NAV_ITEMS.map((item) => {

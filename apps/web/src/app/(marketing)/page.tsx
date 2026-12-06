@@ -27,7 +27,7 @@ const STEPS = [
   },
   {
     icon: Clapperboard,
-    title: "Render real video, locally",
+    title: "Render a short video",
     description:
       "Turn scene images, captions and reference audio into playable 9:16 MP4 videos with FFmpeg. Natural speech and additional production formats require further setup.",
   },
@@ -67,13 +67,13 @@ export default function LandingPage() {
             </span>
           </h1>
           <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-balance text-lg">
-            ContentForge turns your brand profile into a monthly content strategy, real rendered
+            Sequence Studio turns your brand profile into a monthly content strategy, real rendered
             video, and scheduled posts — with a review queue standing between every draft and your
             audience.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <Link href="/sign-up">Start your free trial</Link>
+              <Link href="/sign-up">Open Studio</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/features">See how it works</Link>

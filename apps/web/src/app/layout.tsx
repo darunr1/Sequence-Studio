@@ -6,11 +6,11 @@ import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "ContentForge — AI content, made for small business",
-    template: "%s · ContentForge",
+    default: "Sequence Studio — AI content, made for small business",
+    template: "%s · Sequence Studio",
   },
   description:
-    "ContentForge turns a brand profile into a monthly content strategy, scripts, renders, and scheduled posts — with a human approval queue on every publish.",
+    "Sequence Studio turns a brand profile into a monthly content strategy, scripts, renders, and scheduled posts — with a human approval queue on every publish.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

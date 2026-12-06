@@ -109,3 +109,30 @@ describe("dashboard feedback form", () => {
     ).toBe("https://example.org/form?beta=1");
   });
 });
+
+describe("owner-only beta", () => {
+  const beta = {
+    ...baseConfig,
+    NODE_ENV: "production",
+    APP_URL: "https://beta.sequence.test",
+    AUTH_URL: "https://beta.sequence.test",
+    APP_DEPLOYMENT: "production",
+    EMAIL_PROVIDER: "disabled",
+    BETA_OWNER_EMAIL: "owner@sequence.test",
+    BETA_OWNER_KEY: "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJK",
+    AUTH_SECRET: "unique-auth-secret-for-unit-tests-123456789",
+    ENCRYPTION_KEY: Buffer.from(Array.from({ length: 32 }, (_, i) => i)).toString("base64"),
+  };
+  it("accepts an explicit owner without a mail provider", () =>
+    expect(loadEnv(beta).EMAIL_PROVIDER).toBe("disabled"));
+  it.each([
+    ["BETA_OWNER_EMAIL", ""],
+    ["BETA_OWNER_KEY", ""],
+    ["BETA_OWNER_KEY", "a".repeat(48)],
+    ["EMAIL_PROVIDER", "console"],
+    ["NODE_ENV", "development"],
+    ["AUTH_URL", "https://wrong.test"],
+  ])("rejects invalid owner configuration for %s", (key, value) =>
+    expect(() => loadEnv({ ...beta, [key]: value })).toThrow(),
+  );
+});
