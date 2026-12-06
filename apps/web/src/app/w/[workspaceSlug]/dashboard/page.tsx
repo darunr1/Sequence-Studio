@@ -19,6 +19,7 @@ import {
   Progress,
 } from "@contentforge/ui";
 import { formatCents } from "@contentforge/shared";
+import { VideoChecklist } from "@/components/onboarding/video-checklist";
 import { getDashboardStats } from "@/server/services/dashboard-service";
 import { getWorkspaceContext } from "@/server/services/workspace-context";
 
@@ -92,6 +93,8 @@ export default async function DashboardPage({
         <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
         <p className="text-muted-foreground text-sm">Welcome back to {ctx.workspace.name}.</p>
       </div>
+
+      <VideoChecklist workspaceId={ctx.workspace.id} slug={workspaceSlug} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
