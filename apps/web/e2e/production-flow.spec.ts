@@ -24,13 +24,7 @@ test("new campaign becomes an approved, published video with stored analytics", 
     if (path.includes("/generations/")) expect(response.status()).toBe(202);
   }
   await page.goto("/sign-in");
-  await Promise.all([
-    page.waitForResponse((response) => response.url().includes("/api/auth/callback/dev-login"), {
-      timeout: 120000,
-    }),
-    page.getByRole("button", { name: /seeded demo user/i }).click(),
-  ]);
-  await page.goto("/app");
+  await page.getByRole("button", { name: /seeded demo user/i }).click();
   await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await page.goto("/w/riverbend-coffee/campaigns");
   await page.getByText("Create campaign", { exact: true }).first().click();
