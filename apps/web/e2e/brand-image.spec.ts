@@ -1,8 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 test("preview, retry and save a brand image through the workspace API", async ({ page }) => {
-  await page.goto("/sign-in");
-  await page.getByRole("button", { name: /seeded demo user/i }).click();
+  // Auth.js may redirect to localhost while Playwright uses 127.0.0.1.
+  // Isolate that navigation and use the shared cookies on the original test origin.
+  const login = await page.context().newPage();
+  await login.goto("/sign-in");
+  const [loginResponse] = await Promise.all([
+    login.waitForResponse((r) => r.url().includes("/api/auth/callback/dev-login")),
+    login.getByRole("button", { name: /seeded demo user/i }).click(),
+  ]);
+  expect(loginResponse.ok()).toBeTruthy();
+  await login.close();
+  await page.goto("/app");
   await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await page.goto("/w/riverbend-coffee/brand");
   const panel = page.getByRole("region", { name: /Brand images for/ }).first();
