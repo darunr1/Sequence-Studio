@@ -9,6 +9,7 @@
     "AUTH_SECRET",
     "ENCRYPTION_KEY",
     "APP_URL",
+    "BETA_FEEDBACK_URL",
     "FFMPEG_PATH"
   ],
   "tasks": {
