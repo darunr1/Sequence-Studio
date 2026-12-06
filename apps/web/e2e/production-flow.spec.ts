@@ -23,13 +23,16 @@ test("new campaign becomes an approved, published video with stored analytics", 
     expect(response.ok(), await response.text()).toBe(true);
     if (path.includes("/generations/")) expect(response.status()).toBe(202);
   }
-  await page.goto("/sign-in");
-  await Promise.all([
-    page.waitForResponse((response) => response.url().includes("/api/auth/callback/dev-login"), {
-      timeout: 120000,
-    }),
-    page.getByRole("button", { name: /seeded demo user/i }).click(),
+  // Auth.js may redirect to localhost while Playwright uses 127.0.0.1.
+  // Isolate that navigation and use the shared cookies on the original test origin.
+  const login = await page.context().newPage();
+  await login.goto("/sign-in");
+  const [loginResponse] = await Promise.all([
+    login.waitForResponse((r) => r.url().includes("/api/auth/callback/dev-login")),
+    login.getByRole("button", { name: /seeded demo user/i }).click(),
   ]);
+  expect(loginResponse.ok()).toBeTruthy();
+  await login.close();
   await page.goto("/app");
   await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await page.goto("/w/riverbend-coffee/campaigns");
@@ -91,9 +94,24 @@ test("new campaign becomes an approved, published video with stored analytics", 
   await page.reload();
   await expect(page.getByText("Rendering", { exact: true })).toBeVisible();
   await page.getByText("Open content in the studio", { exact: true }).click();
+  // Reuse this real render and its signed URLs for phone-sized playback and downloads.
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 740 });
   const video = page.getByLabel("Rendered content preview");
   await expect(video).toBeVisible();
   const captionButton = page.getByRole("button", { name: "Download Captions (VTT)" });
+  const mp4Link = page.getByRole("link", { name: "Download MP4" });
+  await expect(video).toHaveJSProperty("playsInline", true);
+  for (const element of [video, mp4Link, captionButton]) {
+    await expect(element).toBeVisible();
+    const box = (await element.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await expect
+    .poll(() => page.locator("main").evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(1);
   const captionUrl = await video.locator("track").getAttribute("src");
   expect(captionUrl).toBeTruthy();
   // Simulate an expired signed link without changing the persisted render.
@@ -134,7 +152,6 @@ test("new campaign becomes an approved, published video with stored analytics", 
   expect(mediaUrl).toBeTruthy();
   const media = await request.get(mediaUrl!, { headers: { Range: "bytes=0-31" } });
   expect(media.status()).toBe(206);
-  const mp4Link = page.getByRole("link", { name: "Download MP4" });
   expect(await mp4Link.getAttribute("href")).toBe(mediaUrl);
   const [mp4] = await Promise.all([page.waitForEvent("download"), mp4Link.click()]);
   expect(mp4.suggestedFilename()).toBe("contentforge-video.mp4");
@@ -144,6 +161,7 @@ test("new campaign becomes an approved, published video with stored analytics", 
   const fullMedia = await request.get(mediaUrl!);
   expect(fullMedia.ok()).toBe(true);
   expect(bytes.equals(await fullMedia.body())).toBe(true);
+  await page.setViewportSize(desktop);
   await page.getByRole("link", { name: "Open approval queue" }).click();
   await page.getByLabel("I reviewed the content and acknowledge compliance.").first().check();
   await clickMutation(

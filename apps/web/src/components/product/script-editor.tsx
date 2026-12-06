@@ -60,7 +60,7 @@ export function ScriptEditor({
         Scene narration controls burned captions. The mock audio is a reference tone.
       </p>
       {script.scenes.map((scene, i) => (
-        <fieldset key={scene.sequenceNumber} className="space-y-2 rounded-xl border p-4">
+        <fieldset key={scene.sequenceNumber} className="min-w-0 space-y-2 rounded-xl border p-4">
           <legend className="px-2 text-sm">
             Scene {scene.sequenceNumber} · {scene.startSeconds}–{scene.endSeconds}s
           </legend>
