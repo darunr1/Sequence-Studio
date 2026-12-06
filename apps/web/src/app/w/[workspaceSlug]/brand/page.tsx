@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@contentforge/database";
 import { hasPermission } from "@contentforge/auth";
+import { BrandImageUpload } from "@/components/product/brand-image-upload";
 import { BrandSummary } from "@/components/product/brand-summary";
 import { RecordForm, ActionButton } from "@/components/product/workflow-actions";
 import { getWorkspaceContext } from "@/server/services/workspace-context";
@@ -39,6 +40,13 @@ export default async function BrandPage({
       {brands.map((brand) => (
         <section className="space-y-4" key={brand.id}>
           <BrandSummary brand={brand} />
+          {canWrite && (
+            <BrandImageUpload
+              workspaceSlug={workspaceSlug}
+              brandId={brand.id}
+              brandName={brand.name}
+            />
+          )}
           {canWrite && (
             <details>
               <summary className="cursor-pointer font-medium">Edit brand profile</summary>
