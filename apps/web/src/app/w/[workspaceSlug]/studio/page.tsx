@@ -140,12 +140,15 @@ export default async function StudioPage({
       content.status,
     );
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6 [overflow-wrap:anywhere] [&_button]:h-auto [&_button]:whitespace-normal">
       <PageHeading
         title={content.title}
         description="Generate, edit, review and render a short video. Mock audio is a reference tone, not human speech."
       />
-      <nav aria-label="Content items" className="flex flex-wrap gap-3">
+      <nav
+        aria-label="Content items"
+        className="flex max-h-28 flex-wrap gap-3 overflow-y-auto sm:max-h-none"
+      >
         {contents.map((c) => (
           <a
             className="text-primary text-sm underline"
@@ -177,15 +180,16 @@ export default async function StudioPage({
         hasVideo={Boolean(videoUrl)}
         workflowHref={production ? `/w/${workspaceSlug}/workflows/${production.id}` : undefined}
       />
-      <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           {videoUrl ? (
             <video
               aria-label="Rendered content preview"
               controls
+              playsInline
               preload="metadata"
               src={videoUrl}
-              className="w-full rounded-xl"
+              className="mx-auto block max-h-[65svh] w-full max-w-sm rounded-xl bg-black object-contain lg:max-h-none"
             >
               {captionUrl && caption?.format === "WEBVTT" && (
                 <track kind="captions" src={captionUrl} srcLang="en" label="English" default />
@@ -198,25 +202,25 @@ export default async function StudioPage({
           )}
           {videoUrl && (
             <a
-              className="text-primary block text-sm font-medium underline"
+              className="bg-primary text-primary-foreground flex min-h-11 w-full items-center justify-center rounded-md px-3 py-2 text-sm font-medium"
               href={videoUrl}
               download="contentforge-video.mp4"
             >
               Download MP4
             </a>
           )}
-          {content.status === "APPROVED" && hasPermission(ctx.role, "publish:execute") && (
-            <ScheduleForm
-              workspaceSlug={workspaceSlug}
-              contentId={content.id}
-              accounts={accounts}
-            />
-          )}
           {videoUrl && (
             <CaptionDownload
               key={`${output?.id}:${caption?.storageKey ?? "unavailable"}`}
               url={captionUrl}
               extension={caption?.format === "SRT" ? "srt" : "vtt"}
+            />
+          )}
+          {content.status === "APPROVED" && hasPermission(ctx.role, "publish:execute") && (
+            <ScheduleForm
+              workspaceSlug={workspaceSlug}
+              contentId={content.id}
+              accounts={accounts}
             />
           )}
           <Card>
@@ -234,8 +238,8 @@ export default async function StudioPage({
             </CardContent>
           </Card>
         </div>
-        <Card>
-          <CardContent className="p-5">
+        <Card className="min-w-0">
+          <CardContent className="p-4 sm:p-5">
             {script ? (
               hasPermission(ctx.role, "content:write") && editable ? (
                 <ScriptEditor

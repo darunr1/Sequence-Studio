@@ -55,7 +55,7 @@ export function CaptionDownload({ url, extension }: CaptionDownloadProps) {
       {url ? (
         <button
           type="button"
-          className="text-primary font-medium underline disabled:opacity-50"
+          className="text-primary min-h-11 w-full rounded-md border px-3 py-2 font-medium disabled:opacity-50"
           disabled={busy || refreshing}
           onClick={() => void download()}
         >
@@ -72,7 +72,7 @@ export function CaptionDownload({ url, extension }: CaptionDownloadProps) {
       {(!url || error || refreshing) && (
         <button
           type="button"
-          className="text-primary block underline"
+          className="text-primary block min-h-11 w-full underline"
           disabled={busy || refreshing}
           onClick={() => {
             setError("");
