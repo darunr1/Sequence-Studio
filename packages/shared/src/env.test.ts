@@ -86,3 +86,26 @@ describe("hosted authentication configuration", () => {
     expect(loadEnv({ ...baseConfig, AUTH_TRUST_HOST: "false" }).AUTH_TRUST_HOST).toBe(false);
   });
 });
+
+describe("dashboard feedback form", () => {
+  it.each([
+    undefined,
+    "",
+    "  ",
+    "garbage",
+    "https://",
+    "/relative",
+    "//example.org",
+    "http://example.org",
+    "javascript:alert(1)",
+    "https://user:pass@example.org",
+  ])("hides invalid or absent URL %s", (value) => {
+    expect(loadEnv({ ...baseConfig, BETA_FEEDBACK_URL: value }).BETA_FEEDBACK_URL).toBeUndefined();
+  });
+  it("preserves a configured HTTPS form and query", () => {
+    expect(
+      loadEnv({ ...baseConfig, BETA_FEEDBACK_URL: " https://example.org/form?beta=1 " })
+        .BETA_FEEDBACK_URL,
+    ).toBe("https://example.org/form?beta=1");
+  });
+});

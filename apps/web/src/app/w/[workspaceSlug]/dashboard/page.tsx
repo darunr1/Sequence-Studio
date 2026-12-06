@@ -1,3 +1,4 @@
+import { loadEnv } from "@contentforge/shared/env";
 import { notFound } from "next/navigation";
 import {
   Activity,
@@ -71,6 +72,7 @@ export default async function DashboardPage({
   if (!ctx) notFound();
 
   const stats = await getDashboardStats(ctx.workspace.id);
+  const feedbackUrl = loadEnv().BETA_FEEDBACK_URL;
   const usagePct =
     stats.usage.contentItemsLimit > 0
       ? Math.min(
@@ -89,7 +91,19 @@ export default async function DashboardPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          {feedbackUrl && (
+            <a
+              className="text-primary inline-flex min-h-11 items-center font-medium underline"
+              href={feedbackUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Feedback<span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
         <p className="text-muted-foreground text-sm">Welcome back to {ctx.workspace.name}.</p>
       </div>
 

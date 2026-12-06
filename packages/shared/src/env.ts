@@ -9,6 +9,21 @@ import { z } from "zod";
 const baseEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.string().url().default("http://localhost:3000"),
+  // An optional external form must never prevent the app from starting.
+  BETA_FEEDBACK_URL: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => {
+      if (!value || !/^https:\/\//i.test(value)) return undefined;
+      try {
+        const url = new URL(value);
+        if (!url.username && !url.password) return url.href;
+      } catch {
+        return undefined;
+      }
+      return undefined;
+    }),
   APP_DEPLOYMENT: z.enum(["local", "staging", "production"]).default("local"),
   AUTH_URL: z.string().url().optional(),
   PORT: z.coerce.number().int().positive().default(3000),
