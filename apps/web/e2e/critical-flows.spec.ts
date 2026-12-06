@@ -22,8 +22,17 @@ test("seeded user can traverse the complete product workspace", async ({ page },
     testInfo.project.name === "mobile",
     "Authenticated journey is covered once; public pages cover mobile rendering.",
   );
-  await page.goto("/sign-in");
-  await page.getByRole("button", { name: /seeded demo user/i }).click();
+  // Auth.js may redirect to localhost while Playwright uses 127.0.0.1.
+  // Isolate that navigation and use the shared cookies on the original test origin.
+  const login = await page.context().newPage();
+  await login.goto("/sign-in");
+  const [loginResponse] = await Promise.all([
+    login.waitForResponse((r) => r.url().includes("/api/auth/callback/dev-login")),
+    login.getByRole("button", { name: /seeded demo user/i }).click(),
+  ]);
+  expect(loginResponse.ok()).toBeTruthy();
+  await login.close();
+  await page.goto("/app");
   await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   const checklist = page.getByRole("region", { name: "Video checklist" });
