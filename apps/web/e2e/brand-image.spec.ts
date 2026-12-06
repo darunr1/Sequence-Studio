@@ -2,10 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("preview, retry and save a brand image through the workspace API", async ({ page }) => {
   await page.goto("/sign-in");
-  await Promise.all([
-    page.waitForResponse((response) => response.url().includes("/api/auth/callback/dev-login")),
-    page.getByRole("button", { name: /seeded demo user/i }).click(),
-  ]);
+  await page.getByRole("button", { name: /seeded demo user/i }).click();
+  await expect(page).toHaveURL(/\/w\/riverbend-coffee\/dashboard/);
   await page.goto("/w/riverbend-coffee/brand");
   const panel = page.getByRole("region", { name: /Brand images for/ }).first();
   const picker = panel.getByLabel(/Upload an image for/);
